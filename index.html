@@ -1,0 +1,400 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Taiwan Energy Sources Interactive Charts</title>
+    <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.0/dist/chart.umd.min.js"></script>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Arial', sans-serif;
+            background-color: #ffffff;
+            padding: 20px;
+        }
+
+        .charts-container {
+            max-width: 1200px;
+            margin: 0 auto;
+            display: grid;
+            grid-template-columns: 1fr;
+            gap: 40px;
+            padding: 20px;
+        }
+
+        .chart-wrapper {
+            background: white;
+            padding: 30px;
+            border-radius: 8px;
+            box-shadow: 0 2px 8px rgba(0, 0, 0, 0.1);
+        }
+
+        .chart-title {
+            text-align: center;
+            color: #7d7d7d;
+            font-size: 24px;
+            font-weight: bold;
+            margin-bottom: 20px;
+            letter-spacing: 1px;
+        }
+
+        .chart-canvas-wrapper {
+            position: relative;
+            width: 100%;
+            max-width: 600px;
+            margin: 0 auto;
+        }
+
+        canvas {
+            max-height: 500px;
+        }
+
+        /* Responsive breakpoints */
+        @media (min-width: 768px) {
+            .charts-container {
+                grid-template-columns: 1fr;
+                gap: 60px;
+            }
+        }
+
+        @media (min-width: 1024px) {
+            .chart-canvas-wrapper {
+                max-width: 700px;
+            }
+        }
+
+        /* Small screens */
+        @media (max-width: 640px) {
+            body {
+                padding: 10px;
+            }
+
+            .chart-wrapper {
+                padding: 20px 15px;
+            }
+
+            .chart-title {
+                font-size: 20px;
+            }
+
+            canvas {
+                max-height: 350px;
+            }
+        }
+
+        /* Extra small screens */
+        @media (max-width: 400px) {
+            .chart-wrapper {
+                padding: 15px 10px;
+            }
+
+            .chart-title {
+                font-size: 18px;
+            }
+        }
+
+        /* Legend customization */
+        .legend-wrapper {
+            margin-top: 30px;
+            display: flex;
+            flex-wrap: wrap;
+            justify-content: center;
+            gap: 15px;
+        }
+
+        .legend-item {
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            padding: 8px 12px;
+            background: #f8f9fa;
+            border-radius: 4px;
+            cursor: pointer;
+            transition: all 0.3s ease;
+        }
+
+        .legend-item:hover {
+            background: #e9ecef;
+            transform: translateY(-2px);
+        }
+
+        .legend-color {
+            width: 20px;
+            height: 20px;
+            border-radius: 3px;
+        }
+
+        .legend-label {
+            font-size: 13px;
+            color: #333;
+        }
+
+        .legend-value {
+            font-size: 14px;
+            font-weight: bold;
+            margin-left: 5px;
+        }
+
+        @media (max-width: 640px) {
+            .legend-wrapper {
+                gap: 10px;
+                margin-top: 20px;
+            }
+
+            .legend-item {
+                font-size: 12px;
+                padding: 6px 10px;
+            }
+
+            .legend-color {
+                width: 16px;
+                height: 16px;
+            }
+        }
+
+        /* Divider */
+        .divider {
+            width: 100%;
+            max-width: 400px;
+            height: 1px;
+            background: #e0e0e0;
+            margin: 40px auto;
+        }
+
+        @media (max-width: 640px) {
+            .divider {
+                margin: 30px auto;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="charts-container">
+        <!-- June 2024 Chart -->
+        <div class="chart-wrapper">
+            <h2 class="chart-title">JUNE 2024</h2>
+            <div class="chart-canvas-wrapper">
+                <canvas id="chart2024"></canvas>
+            </div>
+        </div>
+
+        <div class="divider"></div>
+
+        <!-- June 2025 Chart -->
+        <div class="chart-wrapper">
+            <h2 class="chart-title">JUNE 2025</h2>
+            <div class="chart-canvas-wrapper">
+                <canvas id="chart2025"></canvas>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        // Chart configuration
+        const chartColors = {
+            lng: '#778da9',
+            coal: '#ff928a',
+            solar: '#3cc3df',
+            nuclear: '#b0c4b1',
+            cogeneration: '#ffae4c',
+            water: '#537ff1',
+            wind: '#6fd195',
+            oil: '#a98467',
+            other: '#9b2226'
+        };
+
+        // Data for 2024
+        const data2024 = {
+            labels: ['LNG', 'Coal', 'Solar', 'Nuclear', 'Cogeneration', 'Water', 'Wind', 'Oil', 'Other'],
+            datasets: [{
+                data: [41.13, 30.33, 14.33, 5.24, 3.1, 2.81, 2.41, 0.33, 0.33],
+                backgroundColor: [
+                    chartColors.lng,
+                    chartColors.coal,
+                    chartColors.solar,
+                    chartColors.nuclear,
+                    chartColors.cogeneration,
+                    chartColors.water,
+                    chartColors.wind,
+                    chartColors.oil,
+                    chartColors.other
+                ],
+                borderWidth: 0,
+                hoverOffset: 15,
+                hoverBorderWidth: 2,
+                hoverBorderColor: '#ffffff'
+            }]
+        };
+
+        // Data for 2025
+        const data2025 = {
+            labels: ['LNG', 'Coal', 'Solar', 'Cogeneration', 'Water', 'Wind', 'Oil', 'Other', 'Nuclear'],
+            datasets: [{
+                data: [46.3, 27.6, 16.02, 3.95, 3.59, 1.75, 0.39, 0.39, 0],
+                backgroundColor: [
+                    chartColors.lng,
+                    chartColors.coal,
+                    chartColors.solar,
+                    chartColors.cogeneration,
+                    chartColors.water,
+                    chartColors.wind,
+                    chartColors.oil,
+                    chartColors.other,
+                    chartColors.nuclear
+                ],
+                borderWidth: 0,
+                hoverOffset: 15,
+                hoverBorderWidth: 2,
+                hoverBorderColor: '#ffffff'
+            }]
+        };
+
+        // Common chart configuration
+        const getChartConfig = (data) => ({
+            type: 'doughnut',
+            data: data,
+            options: {
+                responsive: true,
+                maintainAspectRatio: true,
+                aspectRatio: 1.2,
+                plugins: {
+                    legend: {
+                        display: true,
+                        position: 'bottom',
+                        labels: {
+                            padding: 15,
+                            font: {
+                                size: 13,
+                                family: "'Arial', sans-serif"
+                            },
+                            color: '#333',
+                            usePointStyle: true,
+                            pointStyle: 'circle',
+                            generateLabels: function(chart) {
+                                const data = chart.data;
+                                if (data.labels.length && data.datasets.length) {
+                                    return data.labels.map((label, i) => {
+                                        const value = data.datasets[0].data[i];
+                                        const color = data.datasets[0].backgroundColor[i];
+                                        return {
+                                            text: `${label}: ${value}%`,
+                                            fillStyle: color,
+                                            hidden: false,
+                                            index: i
+                                        };
+                                    });
+                                }
+                                return [];
+                            }
+                        }
+                    },
+                    tooltip: {
+                        enabled: true,
+                        backgroundColor: 'rgba(0, 0, 0, 0.8)',
+                        titleFont: {
+                            size: 14,
+                            weight: 'bold'
+                        },
+                        bodyFont: {
+                            size: 13
+                        },
+                        padding: 12,
+                        cornerRadius: 6,
+                        displayColors: true,
+                        callbacks: {
+                            label: function(context) {
+                                const label = context.label || '';
+                                const value = context.parsed || 0;
+                                return `${label}: ${value}%`;
+                            },
+                            afterLabel: function(context) {
+                                const total = context.dataset.data.reduce((a, b) => a + b, 0);
+                                const value = context.parsed;
+                                const percentage = ((value / total) * 100).toFixed(2);
+                                return `Share of total: ${percentage}%`;
+                            }
+                        }
+                    }
+                },
+                cutout: '65%',
+                animation: {
+                    animateRotate: true,
+                    animateScale: true,
+                    duration: 1500,
+                    easing: 'easeInOutQuart'
+                },
+                interaction: {
+                    mode: 'nearest',
+                    intersect: true
+                },
+                onHover: (event, activeElements) => {
+                    event.native.target.style.cursor = activeElements.length > 0 ? 'pointer' : 'default';
+                }
+            }
+        });
+
+        // Responsive font sizes based on screen width
+        function updateChartFontSizes() {
+            const width = window.innerWidth;
+            let fontSize = 13;
+            let titleSize = 24;
+            
+            if (width < 640) {
+                fontSize = 11;
+                titleSize = 20;
+            } else if (width < 1024) {
+                fontSize = 12;
+                titleSize = 22;
+            }
+            
+            return { fontSize, titleSize };
+        }
+
+        // Initialize charts
+        function initCharts() {
+            const sizes = updateChartFontSizes();
+            
+            // Chart 2024
+            const ctx2024 = document.getElementById('chart2024').getContext('2d');
+            const config2024 = getChartConfig(data2024);
+            config2024.options.plugins.legend.labels.font.size = sizes.fontSize;
+            window.chart2024 = new Chart(ctx2024, config2024);
+            
+            // Chart 2025
+            const ctx2025 = document.getElementById('chart2025').getContext('2d');
+            const config2025 = getChartConfig(data2025);
+            config2025.options.plugins.legend.labels.font.size = sizes.fontSize;
+            window.chart2025 = new Chart(ctx2025, config2025);
+        }
+
+        // Handle window resize
+        let resizeTimer;
+        window.addEventListener('resize', () => {
+            clearTimeout(resizeTimer);
+            resizeTimer = setTimeout(() => {
+                if (window.chart2024 && window.chart2025) {
+                    const sizes = updateChartFontSizes();
+                    
+                    window.chart2024.options.plugins.legend.labels.font.size = sizes.fontSize;
+                    window.chart2024.update('none');
+                    
+                    window.chart2025.options.plugins.legend.labels.font.size = sizes.fontSize;
+                    window.chart2025.update('none');
+                }
+            }, 250);
+        });
+
+        // Initialize when DOM is ready
+        if (document.readyState === 'loading') {
+            document.addEventListener('DOMContentLoaded', initCharts);
+        } else {
+            initCharts();
+        }
+    </script>
+</body>
+</html>
