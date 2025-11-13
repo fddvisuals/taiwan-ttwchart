@@ -15,7 +15,7 @@
         body {
             font-family: 'Arial', sans-serif;
             background-color: #ffffff;
-            padding: 20px;
+            padding: 15px;
         }
 
         .charts-container {
@@ -23,7 +23,7 @@
             margin: 0 auto;
             display: grid;
             grid-template-columns: 1fr;
-            gap: 40px;
+            gap: 20px;
             padding: 20px;
         }
 
@@ -395,6 +395,18 @@
         } else {
             initCharts();
         }
+        function notifyParentResize() {
+                let height = 0; document.querySelectorAll('.page-wrapper > div').forEach(div => height += div.clientHeight); document.querySelector('.page-wrapper').style.height = height + 'px';
+                window.parent.postMessage({ 'type': 'resize', value: document.querySelector('.page-wrapper').clientHeight }, "https://fdd.lndo.site");
+                window.parent.postMessage({ 'type': 'resize', value: document.querySelector('.page-wrapper').clientHeight }, "https://staging.fdd.org");
+                window.parent.postMessage({ 'type': 'resize', value: document.querySelector('.page-wrapper').clientHeight }, "https://fdd.org");
+            }
+            let height = 0; document.querySelectorAll('.page-wrapper > div').forEach(div => height += div.clientHeight); document.querySelector('.page-wrapper').style.height = height + 'px';
+
+            window.addEventListener('resize', notifyParentResize);
+            setTimeout(() => {
+                notifyParentResize();
+            }, 500); 
     </script>
 </body>
 </html>
